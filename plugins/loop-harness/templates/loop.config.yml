@@ -49,6 +49,12 @@ coreBusiness:
   paths: []
   labels: [core-business]
 
+context:
+  # Client material for enterprise projects: absolute paths of local folders (for example a synced Drive folder).
+  # Agents read them, never write them. Empty: the ticket is the only context.
+  folders: []
+  extensions: [md, txt, pdf, docx, xlsx, pptx, csv, json, eml]
+
 tickets:
   adapter: github-issues
   pollMinutes: 5

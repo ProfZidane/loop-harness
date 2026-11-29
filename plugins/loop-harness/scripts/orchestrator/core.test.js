@@ -63,6 +63,8 @@ test('agent args use the plugin agent, schema, unattended permissions and budget
   assert.equal(args[args.indexOf('--max-budget-usd') + 1], '3');
   assert.deepEqual(JSON.parse(args[args.indexOf('--json-schema') + 1]), SCHEMAS.planner);
   assert.equal(args.at(-1), 'P');
+  const withDirs = agentArgs({ agent: 'planner', prompt: 'P', settings: { permissionMode: 'auto', budgetUsd: 3, addDirs: ['/drive/client'] } });
+  assert.equal(withDirs[withDirs.indexOf('--add-dir') + 1], '/drive/client');
 });
 
 test('agent output: structured output, fenced fallback, errors', async () => {

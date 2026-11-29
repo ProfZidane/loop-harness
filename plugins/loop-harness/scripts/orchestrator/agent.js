@@ -19,6 +19,7 @@ export const agentArgs = ({ agent, prompt, settings }) => [
   '--permission-prompts', 'none',
   '--max-budget-usd', String(settings.budgetUsd),
   ...(settings.model ? ['--model', settings.model] : []),
+  ...(settings.addDirs ?? []).flatMap((dir) => ['--add-dir', dir]),
   prompt,
 ];
 

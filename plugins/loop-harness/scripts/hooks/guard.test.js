@@ -65,6 +65,17 @@ test('guard runs local gates before git commit', () => {
   assert.equal(run(passing, 'Bash', { command: 'git commit -m "feat(a): b"' }).status, 0);
 });
 
+test('guard keeps client context folders read-only', () => {
+  const dir = loopProject();
+  const client = mkdtempSync(join(tmpdir(), 'client-'));
+  const config = setValue(readFileSync(join(dir, '.loop', 'config.yml'), 'utf8'), 'context.folders', [client]);
+  writeFileSync(join(dir, '.loop', 'config.yml'), config);
+  const blocked = run(dir, 'Write', { file_path: join(client, 'notes.md'), content: 'x' });
+  assert.equal(blocked.status, 2);
+  assert.match(blocked.stderr, /read-only/);
+  assert.equal(run(dir, 'Write', { file_path: 'src/a.ts', content: 'export const a = 1;' }).status, 0);
+});
+
 test('guard does nothing outside loop projects', () => {
   const dir = mkdtempSync(join(tmpdir(), 'plain-'));
   assert.equal(run(dir, 'Write', { file_path: '.claude/settings.json', content: ROCKET }).status, 0);

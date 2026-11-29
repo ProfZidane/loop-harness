@@ -15,9 +15,17 @@ const writtenText = (input) =>
     .filter((value) => typeof value === 'string')
     .join('\n');
 
+const contextFolders = (cwd) => {
+  const value = getValue(readFileSync(join(cwd, '.loop', 'config.yml'), 'utf8'), 'context.folders');
+  return Array.isArray(value) ? value.map((folder) => resolve(folder)) : [];
+};
+
 const checkWrite = ({ cwd, tool_input: input }) => {
   const target = input.file_path ?? input.notebook_path ?? '';
-  const path = relative(cwd, resolve(cwd, target));
+  const absolute = resolve(cwd, target);
+  const folder = contextFolders(cwd).find((dir) => absolute === dir || absolute.startsWith(`${dir}/`));
+  if (folder) return `${absolute} is client context (${folder}): read-only for agents.`;
+  const path = relative(cwd, absolute);
   if (PROTECTED.some((pattern) => pattern.test(path))) {
     return `${path} is protected: it is managed by loop-harness or by the owner. Change it through a pull request written by a human, or through loop-init.`;
   }

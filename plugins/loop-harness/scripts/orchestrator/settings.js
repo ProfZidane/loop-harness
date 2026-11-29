@@ -25,6 +25,11 @@ export const readSettings = (text) => ({
     budgetUsd: num(text, 'loop.budgetUsdPerAgent', DEFAULTS.budgetUsdPerAgent),
     model: getValue(text, 'loop.model') || null,
     timeoutMs: num(text, 'loop.agentTimeoutMinutes', DEFAULTS.agentTimeoutMinutes) * MINUTE_MS,
+    addDirs: listOf(text, 'context.folders'),
+  },
+  context: {
+    folders: listOf(text, 'context.folders'),
+    extensions: listOf(text, 'context.extensions').length > 0 ? listOf(text, 'context.extensions') : ['md', 'txt', 'pdf', 'docx'],
   },
   risk: {
     sensitivePaths: listOf(text, 'sensitive.paths'),

@@ -3,12 +3,19 @@ import { section } from './sections.js';
 
 const ticketText = (issue) => `Ticket #${issue.number}: ${issue.title}\n\n${issue.body ?? ''}`;
 
+const contextText = (ctx) =>
+  ctx.contextIndex
+    ? `Client context index: ${ctx.contextIndex}. Open only the relevant files. They are read-only: never copy client documents into the repository.`
+    : '';
+
 const findingsText = (findings) =>
   findings.map((f) => `- [${f.severity}] ${f.file}${f.line ? `:${f.line}` : ''} (${f.rule}): ${f.message}`).join('\n');
 
 export const PROMPTS = {
-  planner: ({ issue, run, feedback }) => [
+  planner: ({ issue, run, feedback, contextIndex, analysis }) => [
     ticketText(issue),
+    contextText({ contextIndex }),
+    analysis ? `Analyst summary:\n${analysis}` : '',
     `Plan output path: ${run.planPath}`,
     `Mockup output path (UI work only): ${run.mockupPath}`,
     feedback?.length ? `The plan reviewer asked for changes:\n${findingsText(feedback)}` : '',
@@ -25,7 +32,7 @@ export const PROMPTS = {
     findings?.length ? `Fix mode. Fix every blocker and major finding:\n${findingsText(findings)}` : 'Build mode: implement the plan with TDD.',
   ].filter(Boolean).join('\n\n'),
 
-  reviewer: ({ issue }) => [ticketText(issue), 'Base: origin/main. Head: HEAD (current directory).'].join('\n\n'),
+  reviewer: ({ issue, contextIndex }) => [ticketText(issue), contextText({ contextIndex }), 'Base: origin/main. Head: HEAD (current directory).'].filter(Boolean).join('\n\n'),
 };
 
 export const prTitle = (issue, branch) => {

@@ -47,6 +47,12 @@ Every agent ends its final message with exactly one fenced `json` block. The orc
 - A ticket stopped by the quota is never blocked: it goes back to the queue (`loop:ready`, or `loop:plan-approved` if its plan was approved), its worktree is kept, the owner gets one notification, and the daemon waits for the window reset.
 - `loop usage` shows the last known quota; `loop usage --probe` runs one tiny call to refresh it.
 
+## Context sources
+
+- Client work: the ticket is the context.
+- Enterprise work: `context.folders` lists local folders holding the client material from start to end (for example a synced Drive folder). Each run indexes them into `~/.loop-harness/context/<repo>/index.md` (path, date, type, first line), outside the repository.
+- Agents get the index path and read access to the folders, and open only the relevant files. The folders are read-only for every agent (guard hook). Client documents are never copied into the repository.
+
 ## Ticket source
 
 - Default adapter: **GitHub Issues**. Status through labels: `loop:ready` → `loop:planning` → `loop:awaiting-plan` → `loop:plan-approved` → `loop:in-progress` → `loop:awaiting-review` → `loop:done` | `loop:blocked` | `loop:question`.

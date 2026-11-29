@@ -17,6 +17,7 @@ import { revert } from './orchestrator/revert.js';
 import { runOnce } from './orchestrator/queue.js';
 import { quotaGuard, usageStore, snapshotsFromStream } from './orchestrator/usage.js';
 import { missingPacks, readDeclaredStack } from './init/packs.js';
+import { writeIndex } from './context/index.mjs';
 
 const MAX_BUFFER = 64 * 1024 * 1024;
 const PLUGIN_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
@@ -44,6 +45,7 @@ export const wire = (repoDir) => {
   const quota = quotaGuard({ store: usageStore(join(home, 'usage.json')), stopAt: settings.quota, now: () => new Date() });
   const deps = {
     repoDir, settings, store: runStore, log: runStore.log, quota,
+    contextIndexPath: join(home, 'context', basename(repoDir), 'index.md'),
     runAgent: runAgent(execAsync), gh: github(exec, repoDir), git: git(exec, repoDir), notify: notifier(settings),
     checkDeploy: () => checkDeploy({ exec, cwd: repoDir, targets: settings.deploy.checks, attempts: settings.deploy.attempts, sleep: () => sleep(settings.deploy.pollMs) }),
   };
@@ -77,7 +79,9 @@ const once = async (deps) => {
   if (!unlock) return { skipped: 'another loop is running on this repository' };
   try {
     deps.gh.ensureLabels();
-    return await runOnce(deps);
+    const { folders, extensions } = deps.settings.context;
+    const index = folders.length > 0 ? writeIndex({ folders, extensions, out: deps.contextIndexPath }) : null;
+    return { context: index, ...(await runOnce({ ...deps, contextIndex: index?.out ?? null })) };
   } finally {
     unlock();
   }
