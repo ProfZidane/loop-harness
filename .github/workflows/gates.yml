@@ -154,6 +154,14 @@ jobs:
           RANGE: ${{ steps.range.outputs.value }}
         run: node .loop-harness/plugins/loop-harness/scripts/gates/src/check-commit.js --range "$RANGE"
 
+      - name: Prisma schema (postgres pack)
+        run: |
+          schemas=$(git ls-files '*schema.prisma')
+          if [ -n "$schemas" ]; then
+            # shellcheck disable=SC2086
+            node .loop-harness/plugins/loop-harness/scripts/gates/src/check-prisma.js $schemas
+          fi
+
       - name: Pull request title and branch
         if: github.event_name == 'pull_request'
         env:

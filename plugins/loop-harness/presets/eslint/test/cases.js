@@ -80,6 +80,11 @@ export const refund = (): boolean => false;
 
 export const show = (id: string): string => findExpense(id);
 ` },
+  { name: 'unparameterized raw sql is forbidden', file: 'src/repositories/report.repository.ts', expect: ['no-restricted-syntax'], code:
+`const db = { $queryRawUnsafe: (sql: string): string => sql };
+
+export const report = (id: string): string => db.$queryRawUnsafe(\`SELECT * FROM sales WHERE id = \${id}\`);
+` },
   { name: 'service cannot import mongoose', file: 'src/services/raw.service.ts', expect: ['no-restricted-imports'], code:
 `import 'mongoose';
 

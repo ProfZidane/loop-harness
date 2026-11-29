@@ -16,6 +16,11 @@ export const noBigSwitchSelector = {
   message: 'More than 2 branches: use a typed dictionary (rules/core.md, section 2).',
 };
 
+export const noUnsafeRawSqlSelector = {
+  selector: 'CallExpression[callee.property.name=/^\\$(queryRawUnsafe|executeRawUnsafe)$/]',
+  message: 'Unparameterized SQL is forbidden: use the tagged prisma.$queryRaw or prisma.$executeRaw (postgres pack).',
+};
+
 export const typescript = [
   ...tseslint.configs.strictTypeChecked.map((config) => ({ ...config, files: ['**/*.ts'] })),
   {
@@ -25,7 +30,7 @@ export const typescript = [
     rules: {
       'loop/no-emoji': 'error',
       'loop/todo-requires-issue': 'error',
-      'no-restricted-syntax': ['error', noClassSelector, noBigSwitchSelector],
+      'no-restricted-syntax': ['error', noClassSelector, noBigSwitchSelector, noUnsafeRawSqlSelector],
       'prefer-const': 'error',
       'functional/no-let': ['error', { allowInForLoopInit: true }],
       'functional/immutable-data': ['error', { ignoreClasses: 'fieldsOnly' }],

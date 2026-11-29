@@ -1,6 +1,6 @@
 import angularEslint from 'angular-eslint';
 import rxjsX from 'eslint-plugin-rxjs-x';
-import { typescript, noBigSwitchSelector } from './typescript.js';
+import { typescript, noBigSwitchSelector, noUnsafeRawSqlSelector } from './typescript.js';
 
 const CLASS_BASED_GUARDS = 'CanActivate|CanActivateChild|CanDeactivate|CanMatch|Resolve|HttpInterceptor';
 
@@ -14,6 +14,7 @@ export const angular = [
     rules: {
       'no-restricted-syntax': ['error',
         noBigSwitchSelector,
+        noUnsafeRawSqlSelector,
         { selector: 'ClassDeclaration:not([decorators.length>0]), ClassExpression',
           message: 'Only Angular-decorated classes are allowed; use functions elsewhere.' },
         { selector: `TSClassImplements[expression.name=/^(${CLASS_BASED_GUARDS})$/]`,

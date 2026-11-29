@@ -25,7 +25,7 @@ plugins/loop-harness/
     docs.md          documentation conventions
     loop.md          loop behaviour and limits
     languages/       one pack per language: typescript.md
-    stacks/          one pack per stack: express.md, mongo.md, angular.md
+    stacks/          one pack per stack: express.md, mongo.md, postgres.md, angular.md
   scripts/
     gates/           dependency-free checks: emoji, commit messages, branch names
     loop.mjs         orchestrator: doctor, run, status, daemon
