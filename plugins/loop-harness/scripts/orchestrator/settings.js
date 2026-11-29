@@ -59,6 +59,7 @@ export const readSettings = (text) => ({
     seven_day: num(text, 'loop.quota.weeklyStopAt', 90),
   },
   pollMinutes: num(text, 'tickets.pollMinutes', 5),
+  backlogMaxTickets: num(text, 'backlog.maxTickets', 20),
   window: getValue(text, 'loop.modes.window') || null,
 });
 

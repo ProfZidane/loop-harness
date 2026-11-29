@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// loop-harness orchestrator. Usage: node loop.mjs <run|daemon|status|doctor|usage> [projectDir]
+// loop-harness orchestrator. Usage: node loop.mjs <run|breakdown|daemon|status|doctor|usage> [projectDir]
 import { execFile, execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -18,6 +18,7 @@ import { runOnce } from './orchestrator/queue.js';
 import { quotaGuard, usageStore, snapshotsFromStream } from './orchestrator/usage.js';
 import { missingPacks, readDeclaredStack } from './init/packs.js';
 import { writeIndex } from './context/index.mjs';
+import { breakdown } from './orchestrator/backlog.js';
 
 const MAX_BUFFER = 64 * 1024 * 1024;
 const PLUGIN_ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
@@ -72,7 +73,8 @@ export const doctor = (repoDir) => {
   return { ok: Object.values(checks).every(Boolean), checks, missingPacks: packs };
 };
 
-const once = async (deps) => {
+// Doctor, lock, labels and a fresh context index around any command that runs agents.
+const guarded = (work) => async (deps) => {
   const health = doctor(deps.repoDir);
   if (!health.ok) return { skipped: 'doctor failed', ...health };
   const unlock = deps.store.lock();
@@ -81,11 +83,13 @@ const once = async (deps) => {
     deps.gh.ensureLabels();
     const { folders, extensions } = deps.settings.context;
     const index = folders.length > 0 ? writeIndex({ folders, extensions, out: deps.contextIndexPath }) : null;
-    return { context: index, ...(await runOnce({ ...deps, contextIndex: index?.out ?? null })) };
+    return { context: index, ...(await work({ ...deps, contextIndex: index?.out ?? null })) };
   } finally {
     unlock();
   }
 };
+
+const once = guarded(runOnce);
 
 const MINUTE_MS = 60000;
 
@@ -120,12 +124,12 @@ const status = (deps) => Object.fromEntries(
     .map((label) => [label, deps.gh.listByLabel(label)]),
 );
 
-const COMMANDS = { run: once, daemon, usage, status: async (deps) => status(deps), doctor: async (deps) => doctor(deps.repoDir) };
+const COMMANDS = { run: once, breakdown: guarded(breakdown), daemon, usage, status: async (deps) => status(deps), doctor: async (deps) => doctor(deps.repoDir) };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [command, dir = '.', ...rest] = process.argv.slice(2);
   if (!COMMANDS[command]) {
-    console.error('Usage: loop.mjs <run|daemon|status|doctor|usage> [projectDir] [--probe]');
+    console.error('Usage: loop.mjs <run|breakdown|daemon|status|doctor|usage> [projectDir] [--probe]');
     process.exit(2);
   }
   const result = await COMMANDS[command](wire(resolve(dir)), rest);

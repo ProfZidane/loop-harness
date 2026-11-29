@@ -25,6 +25,7 @@ Every agent ends its final message with exactly one fenced `json` block. The orc
 
 | Agent | Block |
 |---|---|
+| backlog | `{ "tickets": [Draft], "gaps": ["<question>"] }`, Draft = title, context, acceptance, definitionOfDone, success, outOfScope, dependsOn, priority |
 | analyst | `{ "ready": bool, "questions": ["<question>"], "definitionOfDone": ["<item>"], "success": "<criterion>" or null, "summary": "<text>" }` |
 | planner | `{ "plan": "<path>", "files": ["<path>"], "mockup": "<path>" or null, "triggers": { "sensitive": bool, "coreBusiness": bool, "thirdParty": bool, "tradeOff": bool }, "questions": ["<question>"] }` |
 | plan-reviewer | `{ "verdict": "approve" or "changes" or "escalate", "findings": [Finding], "adr": "<markdown>" or null }` |
@@ -54,6 +55,12 @@ Every agent ends its final message with exactly one fenced `json` block. The orc
 - Client work: the ticket is the context.
 - Enterprise work: `context.folders` lists local folders holding the client material from start to end (for example a synced Drive folder). Each run indexes them into `~/.loop-harness/context/<repo>/index.md` (path, date, type, first line), outside the repository.
 - Agents get the index path and read access to the folders, and open only the relevant files. The folders are read-only for every agent (guard hook). Client documents are never copied into the repository.
+
+## Backlog breakdown
+
+- `loop breakdown` runs the backlog agent on `docs/product.md` and the client context, and creates draft issues labelled `loop:draft`: context, acceptance criteria, definition of done, success criterion, out of scope, dependencies, ordered by value for users.
+- Drafts are never built. The owner reviews them and relabels `loop:ready`.
+- Gaps the sources do not answer become one `loop:question` issue mentioning the responsible person.
 
 ## Ticket source
 

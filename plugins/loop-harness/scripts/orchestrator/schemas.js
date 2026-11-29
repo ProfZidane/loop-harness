@@ -23,7 +23,13 @@ const object = (properties) => ({ type: 'object', required: Object.keys(properti
 
 const reviewer = object({ verdict: { enum: ['approve', 'changes'] }, findings });
 
+const draft = object({
+  title: str, context: str, acceptance: strings, definitionOfDone: strings, success: nullableStr,
+  outOfScope: nullableStr, dependsOn: strings, priority: { type: 'integer' },
+});
+
 export const SCHEMAS = {
+  backlog: object({ tickets: { type: 'array', items: draft }, gaps: strings }),
   analyst: object({ ready: bool, questions: strings, definitionOfDone: strings, success: nullableStr, summary: str }),
   planner: object({
     plan: str,

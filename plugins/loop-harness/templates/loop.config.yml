@@ -55,6 +55,9 @@ context:
   folders: []
   extensions: [md, txt, pdf, docx, xlsx, pptx, csv, json, eml]
 
+backlog:
+  maxTickets: 20          # drafts created per breakdown run (loop breakdown)
+
 tickets:
   adapter: github-issues
   pollMinutes: 5

@@ -11,6 +11,7 @@ Orchestrator: `node "${CLAUDE_PLUGIN_ROOT}/scripts/loop.mjs" <command> <projectD
 |---|---|
 | `doctor` | Checks claude CLI, gh login, git remote, rule packs. Every run starts with it and stops if it fails. |
 | `run` | One pass: plans up to `loop.maxParallel` ready tickets, builds the ones that do not share files, reviews, ships. |
+| `breakdown` | Turns `docs/product.md` and the client context into draft issues (`loop:draft`), plus one question issue for the gaps. Nothing is built from a draft. |
 | `status` | Issue numbers per `loop:*` label. |
 | `usage` | Last known Claude quota (five-hour and weekly windows) and whether the loop is paused. `--probe` refreshes it with one tiny call. |
 | `daemon` | `run` every `tickets.pollMinutes`, inside `loop.modes.window` if set. Long-running: start it from a terminal, not from this session. |
@@ -27,6 +28,7 @@ Orchestrator: `node "${CLAUDE_PLUGIN_ROOT}/scripts/loop.mjs" <command> <projectD
 
 | Label | Meaning |
 |---|---|
+| `loop:draft` | Written by the loop from the product definition: review, then relabel `loop:ready` |
 | `loop:ready` | Start or retry this ticket |
 | `loop:plan-approved` | The owner validated the plan posted on the issue: build it |
 | `core-business` | Force plan validation by the owner |

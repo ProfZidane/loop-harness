@@ -6,8 +6,8 @@ import { findEmoji } from './gates/src/emoji.js';
 
 const pluginRoot = join(import.meta.dirname, '..');
 const agentsDir = join(pluginRoot, 'agents');
-const READ_ONLY = new Set(['analyst', 'code-reviewer', 'spec-reviewer', 'security-reviewer', 'plan-reviewer']);
-const EXPECTED = ['analyst', 'builder', 'code-reviewer', 'plan-reviewer', 'planner', 'security-reviewer', 'spec-reviewer'];
+const READ_ONLY = new Set(['analyst', 'backlog', 'code-reviewer', 'spec-reviewer', 'security-reviewer', 'plan-reviewer']);
+const EXPECTED = ['analyst', 'backlog', 'builder', 'code-reviewer', 'plan-reviewer', 'planner', 'security-reviewer', 'spec-reviewer'];
 
 const frontmatter = (text) => {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(text);

@@ -1,6 +1,7 @@
 // GitHub adapter over the gh CLI. exec(cmd, args, { cwd, input }) -> stdout.
 
 export const LABELS = {
+  'loop:draft': 'c5def5',
   'loop:ready': '0e8a16',
   'loop:planning': 'fbca04',
   'loop:awaiting-plan': 'd93f0b',
@@ -29,6 +30,10 @@ export const github = (exec, cwd) => {
         .flatMap((label) => JSON.parse(gh(['issue', 'list', '--label', label, '--state', 'open', '--limit', '50', '--json', 'number,title,body,labels,createdAt'])))
         .map((issue) => ({ ...issue, labels: issue.labels.map((label) => label.name) }))
         .sort((a, b) => HOTFIX_FIRST(a, b) || a.createdAt.localeCompare(b.createdAt)),
+
+    listOpenTitles: () =>
+      JSON.parse(gh(['issue', 'list', '--state', 'open', '--limit', '200', '--json', 'number,title']))
+        .map((issue) => `#${issue.number} ${issue.title}`),
 
     listByLabel: (label) =>
       JSON.parse(gh(['issue', 'list', '--label', label, '--state', 'open', '--limit', '100', '--json', 'number,title']))
