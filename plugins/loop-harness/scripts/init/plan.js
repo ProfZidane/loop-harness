@@ -86,8 +86,8 @@ export const eslintConfig = (declared) => {
 export const eslintDevDependencies = (pluginRoot, declared) => {
   if (!usesEslint(declared)) return [];
   const versions = JSON.parse(text(join(pluginRoot, 'presets', 'eslint', 'package.json'))).devDependencies;
-  const preset = presetFor(declared);
-  const names = preset === 'typescript' ? PRESET_PLUGINS.typescript : [...PRESET_PLUGINS.typescript, ...PRESET_PLUGINS[preset]];
+  const presets = [...new Set(declared.stacks.filter((stack) => stack in PRESET_BY_STACK).map((stack) => PRESET_BY_STACK[stack]))];
+  const names = [...PRESET_PLUGINS.typescript, ...presets.flatMap((preset) => PRESET_PLUGINS[preset])];
   return names.map((name) => `${name}@${versions[name]}`);
 };
 

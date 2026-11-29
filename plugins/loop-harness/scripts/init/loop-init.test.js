@@ -25,8 +25,24 @@ const nodeProject = () => project({
 
 test('detect: typescript express mongo project without tests', () => {
   assert.deepEqual(detect(nodeProject()), {
-    languages: ['typescript'], stacks: ['express', 'mongo'], hasTests: false, hasCi: false, hasLoopConfig: false,
+    greenfield: false, languages: ['typescript'], stacks: ['express', 'mongo'], hasTests: false, hasCi: false, hasLoopConfig: false,
   });
+});
+
+test('detect: empty repository is greenfield', () => {
+  const result = detect(project({ 'README.md': '# idea' }));
+  assert.equal(result.greenfield, true);
+  assert.deepEqual(result.languages, []);
+});
+
+test('detect: monorepo workspaces are read', () => {
+  const dir = project({ 'package.json': JSON.stringify({ workspaces: ['apps/*'], devDependencies: { typescript: '6' } }) });
+  execFileSync('mkdir', ['-p', join(dir, 'apps', 'api'), join(dir, 'apps', 'web')]);
+  writeFileSync(join(dir, 'apps', 'api', 'package.json'), JSON.stringify({ dependencies: { express: '5', pg: '8' } }));
+  writeFileSync(join(dir, 'apps', 'web', 'package.json'), JSON.stringify({ dependencies: { '@angular/core': '22' } }));
+  const result = detect(dir);
+  assert.equal(result.greenfield, false);
+  assert.deepEqual(result.stacks, ['angular', 'express', 'postgres']);
 });
 
 test('detect: python fastapi project', () => {
@@ -60,6 +76,16 @@ test('apply: sets up a project and is idempotent', () => {
   const settings = JSON.parse(readFileSync(join(dir, '.claude', 'settings.json'), 'utf8'));
   assert.equal(settings.attribution.commit, '');
   assert.match(readFileSync(join(dir, 'release-please-config.json'), 'utf8'), /"release-type": "node"/);
+});
+
+test('apply: works on an empty repository before the scaffold', () => {
+  const dir = project({ 'README.md': '# notes' });
+  const files = apply(dir, { languages: ['typescript'], stacks: ['express', 'angular'] });
+  assert.ok(files.every(({ status }) => ['created', 'set'].includes(status)), JSON.stringify(files));
+  assert.ok(existsSync(join(dir, 'docs', 'product.md')));
+  assert.ok(existsSync(join(dir, 'eslint.config.js')));
+  const deps = eslintDevDependencies(pluginRoot, { languages: ['typescript'], stacks: ['express', 'angular'] });
+  assert.ok(deps.some((dep) => dep.startsWith('angular-eslint@')) && deps.some((dep) => dep.startsWith('eslint-plugin-import-x@')));
 });
 
 test('apply: keeps existing CLAUDE.md content and settings', () => {

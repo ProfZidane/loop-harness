@@ -33,7 +33,7 @@ plugins/loop-harness/
     hooks/guard.mjs  PreToolUse guard: protected paths, no emoji, gates before commit
     docs/diagram.mjs renders C4 diagrams from a JSON spec in the house style
     loop-init.mjs    deterministic project setup used by the loop-init skill
-  agents/            backlog, analyst, planner, plan-reviewer, builder, code-reviewer, spec-reviewer, security-reviewer
+  agents/            architect, backlog, analyst, planner, plan-reviewer, builder, code-reviewer, spec-reviewer, security-reviewer
   hooks/hooks.json   registers the guard
   presets/
     eslint/          ESLint presets for the [LINT] rules, copied into projects by loop-init
@@ -64,7 +64,7 @@ claude plugin install loop-harness@loop-harness
 
 ## Use
 
-1. In a project: `/loop-harness:loop-init` (it writes `docs/product.md` with you: definition of done and definition of success), then merge the setup pull request.
+1. In any project, empty or not: `/loop-harness:loop-init`. On an empty repository it runs the full start: product definition with you (definition of done, definition of success), stack proposed by the architect and chosen by you (ADR 0001, C4 diagrams), scaffold built from the rule packs with green gates. Merge the setup pull request.
 2. Tickets come from the client (issue template, label `loop:ready`) or from `loop breakdown`, which drafts them from the product definition and the client context folders (`loop:draft`, you validate).
 3. `/loop-harness:loop` to run a pass, or start the daemon from a terminal.
 

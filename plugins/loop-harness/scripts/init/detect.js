@@ -20,19 +20,34 @@ const PYTHON_STACKS = { fastapi: 'fastapi', psycopg: 'postgres', asyncpg: 'postg
 
 const readText = (dir, file) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '');
 
+const packageDeps = (pkg) => Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+
+// Workspace globs of the form "apps/*" are expanded one level deep.
+const workspaceDirs = (dir, pkg) =>
+  (Array.isArray(pkg.workspaces) ? pkg.workspaces : pkg.workspaces?.packages ?? [])
+    .filter((glob) => glob.endsWith('/*') && existsSync(join(dir, glob.slice(0, -2))))
+    .flatMap((glob) => readdirSync(join(dir, glob.slice(0, -2)), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => join(glob.slice(0, -2), entry.name)));
+
 const npmDependencies = (dir) => {
   const text = readText(dir, 'package.json');
   if (!text) return [];
   const pkg = JSON.parse(text);
-  return Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+  const nested = workspaceDirs(dir, pkg)
+    .map((workspace) => readText(dir, join(workspace, 'package.json')))
+    .filter(Boolean)
+    .flatMap((child) => packageDeps(JSON.parse(child)));
+  return [...new Set([...packageDeps(pkg), ...nested])];
 };
 
 const pythonText = (dir) => ['pyproject.toml', 'requirements.txt'].map((file) => readText(dir, file)).join('\n');
 
 const detectLanguages = (dir, deps) => {
+  const hasTsconfig = existsSync(join(dir, 'tsconfig.json'));
   const checks = {
-    typescript: () => existsSync(join(dir, 'tsconfig.json')) || deps.includes('typescript'),
-    javascript: () => deps.length > 0 && !deps.includes('typescript') && !existsSync(join(dir, 'tsconfig.json')),
+    typescript: () => hasTsconfig || deps.includes('typescript'),
+    javascript: () => deps.length > 0 && !deps.includes('typescript') && !hasTsconfig,
     python: () => pythonText(dir).trim().length > 0,
     dart: () => existsSync(join(dir, 'pubspec.yaml')),
   };
@@ -54,9 +69,12 @@ const hasTests = (dir) =>
       : TEST_FILE.test(entry.name),
   );
 
+const PROJECT_FILES = ['package.json', 'pyproject.toml', 'requirements.txt', 'pubspec.yaml', 'go.mod', 'src', 'apps'];
+
 export const detect = (dir) => {
   const deps = npmDependencies(dir);
   return {
+    greenfield: !PROJECT_FILES.some((file) => existsSync(join(dir, file))),
     languages: detectLanguages(dir, deps),
     stacks: detectStacks(dir, deps),
     hasTests: hasTests(dir),

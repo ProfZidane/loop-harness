@@ -32,3 +32,20 @@ No Observable for plain synchronous state.
 
 - Unit tests for services, stores and pipes (not component rendering).
 - Playwright E2E only for critical paths listed in `.loop/config.yml` → `tests.criticalPaths`.
+
+## Scaffold
+
+1. Generate with the current Angular CLI: `npx @angular/cli@latest new web --directory apps/web --routing --style=scss --ssr=false --skip-git --strict` (no `--directory` in a single-app repository).
+2. Keep the test runner the CLI generates; do not add a second one.
+3. Create the folders of the structure above, each with a first real file:
+
+| File | Content |
+|---|---|
+| `src/app/components/header/` | layout header |
+| `src/app/pages/home/` | home page, routed |
+| `src/app/services/api/health.api.ts` | first API service, unwraps the envelope |
+| `src/app/interceptors/http-error.interceptor.ts` | functional interceptor, one place for HTTP errors |
+| `src/app/models/api-response.ts` | envelope types |
+| `src/environments/` | API base URL per environment |
+
+4. UI text in the language of `ui.language`; i18n set up from the start when `ui.multilingual` is true.

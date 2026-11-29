@@ -38,3 +38,20 @@ export const compute = (e: Expense): Decimal => computeByType[e.type](e);
 
 - Dependencies through direct ES imports; mock with `vi.mock`.
 - Test runner: Vitest. Dead code: knip. Format: Prettier.
+
+## Scaffold
+
+Used by the builder when a new project starts. Every app or package gets:
+
+| File | Content |
+|---|---|
+| `package.json` | `"type": "module"`, scripts `lint`, `typecheck`, `test`, `test:coverage`, `dead-code`, `build` |
+| `tsconfig.json` | `strict: true`, `noUncheckedIndexedAccess: true`, target ES2022, module and resolution matching the stack |
+| `eslint.config.js` | imports the preset of the stack from the root `.loop/eslint/src/<preset>.js` |
+| `vitest.config.ts` | coverage provider v8, reporters `text` and `cobertura` |
+| `.prettierrc` | `{ "singleQuote": true, "printWidth": 120 }` |
+| `.gitignore` | `node_modules`, `dist`, `coverage`, `.env*` except `.env.example` |
+
+Monorepo (`apps/web`, `apps/api`): root `package.json` with `"workspaces": ["apps/*"]` and root scripts that run each script in every workspace (`npm run lint --workspaces --if-present`). Each app keeps its own `eslint.config.js`, so layer boundaries resolve from the app root.
+
+Install current major versions; never pin from memory.

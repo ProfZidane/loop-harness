@@ -13,3 +13,13 @@
 - Money is `Decimal128`; conversion and formatting live in `utils/money.ts` only. [REVIEW]
 - Any change in `models/` is sensitive → PR. [PR]
 - `docs/data-model.md` updated in the same PR as any schema or index change. [REVIEW]
+
+## Scaffold
+
+| File | Content |
+|---|---|
+| `src/config/database.ts` | one connection function, URI from config, no connection at import time |
+| `src/utils/money.ts` | `Decimal128` conversion and formatting, the only place that does it |
+| `test/setup/database.ts` | `mongodb-memory-server` started once per test run |
+
+Dependencies: `mongoose`; dev: `mongodb-memory-server`.

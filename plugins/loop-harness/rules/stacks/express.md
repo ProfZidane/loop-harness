@@ -40,3 +40,23 @@ src/
 
 - Service unit tests with repositories mocked (Vitest).
 - API integration tests: supertest + in-memory database, one per route: status, envelope, access control.
+
+## Scaffold
+
+Structure from the section above, plus the minimum that runs, is tested and is secure from the first commit:
+
+| File | Content |
+|---|---|
+| `src/server.ts` | reads config, starts the app; the only file with side effects at import time |
+| `src/app.ts` | builds the Express app: `helmet`, CORS allowlist from config, JSON body limit, routes, error middleware last |
+| `src/config/env.ts` | environment parsed with Zod at startup; the app refuses to start on invalid config |
+| `src/routes/health.routes.ts` | `GET /health`, public, returns the success envelope |
+| `src/controllers/health.controller.ts` | HTTP only |
+| `src/middlewares/validate.middleware.ts` | Zod validation, replaces `req.body`/`req.query` with the parsed output |
+| `src/middlewares/error.middleware.ts` | maps error values to the error envelope, generic 500 without stack trace |
+| `src/errors/app-error.ts` | error factories (`notFound`, `forbidden`, `conflict`, `validation`) as plain objects |
+| `src/utils/http-response.ts` | the one helper that turns a `Result` into the HTTP envelope |
+| `src/routes/health.routes.test.ts` | supertest: status 200 and envelope shape |
+| `.env.example` | every variable, no secret value |
+
+Dependencies: `express`, `helmet`, `cors`, `zod`, `neverthrow`; dev: `supertest`, `vitest`, types.

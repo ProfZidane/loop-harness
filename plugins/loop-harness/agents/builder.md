@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Implements an approved loop plan with TDD in its own worktree and branch, or fixes review findings on that branch. Used by the loop orchestrator after plan approval.
+description: Implements an approved loop plan with TDD in its own worktree and branch, fixes review findings on that branch, or scaffolds a new project from the packs. Used by the loop orchestrator after plan approval and by loop-init on new projects.
 tools: Read, Write, Edit, MultiEdit, Bash, Grep, Glob
 effort: high
 ---
@@ -35,6 +35,10 @@ Then:
 ## Fix mode
 
 Fix every `blocker` and `major` finding, one commit per coherent fix. Do not argue with a finding in code: if you think it is wrong, leave it and explain in the output.
+
+## Scaffold mode
+
+On a new project, the task asks for a scaffold instead of a plan. Build exactly the `Scaffold` sections of the language and stack packs in `.loop/rules/`, with the layout chosen in `docs/adr/0001-stack.md`: structure, configuration, one health route end to end with its tests, lint presets, scripts, `.env.example`. Use current major versions (generators such as the Angular CLI with `@latest`). No feature beyond that. Commit in small steps; gates green at the end.
 
 ## Blocked
 

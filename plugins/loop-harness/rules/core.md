@@ -26,6 +26,7 @@ No stack is imposed. The stack is chosen per project at kickoff and recorded in 
 - Declared stacks live in `.loop/config.yml` → `project.stacks`; each one loads `rules/languages/<language>.md` and `rules/stacks/<stack>.md`. [CI]
 - **No rule pack, no autonomy**: a stack without a rule pack must get one (interview + lint preset) before the loop runs on that project. [CI blocking]
 - A stack change on an existing project is a sensitive decision. [PR]
+- New project: the architect agent proposes options and a recommendation from `docs/product.md`; the owner chooses; the choice is ADR 0001. Each pack has a `Scaffold` section that the builder follows to create the first runnable, tested version.
 
 ## 2. Principles (all languages)
 
