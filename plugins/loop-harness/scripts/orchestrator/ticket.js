@@ -47,7 +47,8 @@ export const OUTCOMES = {
     if (ctx.issue.labels.includes('hotfix')) await deps.revert(ctx);
   },
   question: async (ctx, deps) => {
-    deps.gh.comment(ctx.issue.number, `Questions before planning:\n${ctx.questions.map((q) => `- ${q}`).join('\n')}\n\nAnswer here, then relabel loop:ready.`);
+    const who = deps.settings.responsible ? `@${deps.settings.responsible} ` : '';
+    deps.gh.comment(ctx.issue.number, `${who}Questions before planning:\n${ctx.questions.map((q) => `- ${q}`).join('\n')}\n\nAnswer here, then relabel loop:ready.`);
     deps.gh.setStatus(ctx.issue.number, 'loop:question');
     await deps.notify('question', { title: `Question on #${ctx.issue.number}`, message: ctx.questions.join('\n') });
   },

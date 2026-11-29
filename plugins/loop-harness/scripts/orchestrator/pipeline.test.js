@@ -63,7 +63,10 @@ const setup = ({ issues, script, changed = ['src/services/a.service.ts'], config
   return { deps, calls };
 };
 
+const ready = { ready: true, questions: [], definitionOfDone: ['Works on mobile'], success: 'Return in under 30 s', summary: 'From brief.md' };
+
 const happy = (files = ['src/services/a.service.ts']) => ({
+  analyst: [ready],
   planner: [planOut(files)], 'plan-reviewer': [approve], builder: [{ status: 'done', commits: ['c1'], docs: [], blocker: null }],
   'code-reviewer': [approve], 'spec-reviewer': [approve], 'security-reviewer': [approve],
 });
@@ -73,9 +76,10 @@ const statuses = (calls, number) => calls.gh.filter(([kind, n]) => kind === 'sta
 test('phase 2: low-risk ticket is planned, built, reviewed, merged and deployed', async () => {
   const { deps, calls } = setup({ issues: [issue(1)], script: { 1: happy() }, config: { autoMerge: true } });
   const { results } = await runOnce(deps);
-  assert.deepEqual(results, [{ number: 1, outcome: 'done', cost: 3 }]);
+  assert.deepEqual(results, [{ number: 1, outcome: 'done', cost: 3.5 }]);
   assert.deepEqual(statuses(calls, 1), ['loop:planning', 'loop:in-progress', 'loop:done']);
-  assert.deepEqual(calls.agents.map((c) => c.agent), ['planner', 'plan-reviewer', 'builder', 'code-reviewer', 'spec-reviewer', 'security-reviewer']);
+  assert.deepEqual(calls.agents.map((c) => c.agent), ['analyst', 'planner', 'plan-reviewer', 'builder', 'code-reviewer', 'spec-reviewer', 'security-reviewer']);
+  assert.ok(calls.agents[1].prompt.includes('Analyst summary') && calls.agents[1].prompt.includes('Works on mobile'));
   const pr = calls.gh.find(([kind]) => kind === 'openPr')[1];
   assert.equal(pr.reviewer, null);
   assert.equal(pr.title, 'feat(app): ticket 1');
@@ -93,7 +97,7 @@ test('phase 1: every ticket ends in a pull request for the owner', async () => {
 });
 
 test('planner questions stop the ticket', async () => {
-  const script = { 1: { planner: [{ ...planOut([]), questions: ['Which currency?'] }] } };
+  const script = { 1: { analyst: [ready], planner: [{ ...planOut([]), questions: ['Which currency?'] }] } };
   const { deps, calls } = setup({ issues: [issue(1)], script });
   const { results } = await runOnce(deps);
   assert.equal(results[0].outcome, 'question');
@@ -101,11 +105,22 @@ test('planner questions stop the ticket', async () => {
   assert.ok(calls.gh.some(([kind, , body]) => kind === 'comment' && body.includes('Which currency?')));
 });
 
+test('missing product context: the analyst asks the responsible person, nothing is planned', async () => {
+  const notReady = { ready: false, questions: ['Which roles can record a return?'], definitionOfDone: [], success: null, summary: '' };
+  const { deps, calls } = setup({ issues: [issue(1)], script: { 1: { analyst: [notReady] } } });
+  deps.settings.responsible = 'ProfZidane';
+  const { results } = await runOnce(deps);
+  assert.equal(results[0].outcome, 'question');
+  assert.deepEqual(calls.agents.map((c) => c.agent), ['analyst']);
+  const comment = calls.gh.find(([kind]) => kind === 'comment')[2];
+  assert.ok(comment.startsWith('@ProfZidane ') && comment.includes('Which roles'));
+});
+
 test('sensitive plan waits for the human, no code is written', async () => {
   const { deps, calls } = setup({ issues: [issue(1)], script: { 1: happy(['src/models/sale.model.ts']) }, config: { sensitivePaths: ['src/models/**'] } });
   const { results } = await runOnce(deps);
   assert.equal(results[0].outcome, 'awaiting-plan');
-  assert.deepEqual(calls.agents.map((c) => c.agent), ['planner']);
+  assert.deepEqual(calls.agents.map((c) => c.agent), ['analyst', 'planner']);
   assert.deepEqual(calls.notify, ['plan-awaiting']);
 });
 
@@ -162,7 +177,7 @@ test('failed deploy opens a hotfix ticket with the merge commit', async () => {
 
 test('blocked hotfix triggers the revert', async () => {
   const hotfix = issue(5, { labels: ['loop:ready', 'hotfix'], body: 'Merge: abc1234def\nSensitive: no' });
-  const { deps, calls } = setup({ issues: [hotfix], script: { 5: { planner: [planOut(['src/a.ts'])], 'plan-reviewer': [approve] } } });
+  const { deps, calls } = setup({ issues: [hotfix], script: { 5: { analyst: [ready], planner: [planOut(['src/a.ts'])], 'plan-reviewer': [approve] } } });
   await runOnce(deps);
   assert.ok(calls.notify.includes('revert'));
 });
@@ -209,7 +224,7 @@ test('quota at the limit before a run: nothing starts', async () => {
 test('quota reached during a ticket: paused and requeued, never blocked', async () => {
   const { deps, calls } = setup({ issues: [issue(1)], script: { 1: happy() } });
   const pauseAfterReviewer = { count: 0 };
-  deps.quota.check = () => ({ pause: pauseAfterReviewer.count >= 2, until: '2026-11-27T16:40:00.000Z', reason: 'seven_day at 90%' });
+  deps.quota.check = () => ({ pause: pauseAfterReviewer.count >= 3, until: '2026-11-27T16:40:00.000Z', reason: 'seven_day at 90%' });
   deps.quota.record = () => { pauseAfterReviewer.count += 1; return { pause: false }; };
   const { results } = await runOnce(deps);
   assert.equal(results[0].outcome, 'paused');

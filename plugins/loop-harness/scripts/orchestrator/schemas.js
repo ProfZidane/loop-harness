@@ -24,6 +24,7 @@ const object = (properties) => ({ type: 'object', required: Object.keys(properti
 const reviewer = object({ verdict: { enum: ['approve', 'changes'] }, findings });
 
 export const SCHEMAS = {
+  analyst: object({ ready: bool, questions: strings, definitionOfDone: strings, success: nullableStr, summary: str }),
   planner: object({
     plan: str,
     files: strings,

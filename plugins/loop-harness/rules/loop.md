@@ -6,7 +6,8 @@ The orchestrator owns the state machine. Agents work freely inside a step; trans
 
 | Step | Owner | Output |
 |---|---|---|
-| 1. Ticket | GitHub issue `loop:ready` | context, acceptance criteria, out of scope |
+| 1. Ticket | GitHub issue `loop:ready` | context, acceptance criteria, definition of done, success criterion, out of scope |
+| 1b. Analyst | agent, read-only | ready, or questions to the responsible person; definition of done and success for the planner |
 | 2. Planner | agent | plan.md: approach, files to touch, risks, tests per criterion, HTML mockup if UI |
 | 3. Plan gate | human if a trigger fires, else plan reviewer agent | approved plan, ADR if a trade-off was settled |
 | 4. Builder | agent | TDD commits in its own worktree and branch |
@@ -24,6 +25,7 @@ Every agent ends its final message with exactly one fenced `json` block. The orc
 
 | Agent | Block |
 |---|---|
+| analyst | `{ "ready": bool, "questions": ["<question>"], "definitionOfDone": ["<item>"], "success": "<criterion>" or null, "summary": "<text>" }` |
 | planner | `{ "plan": "<path>", "files": ["<path>"], "mockup": "<path>" or null, "triggers": { "sensitive": bool, "coreBusiness": bool, "thirdParty": bool, "tradeOff": bool }, "questions": ["<question>"] }` |
 | plan-reviewer | `{ "verdict": "approve" or "changes" or "escalate", "findings": [Finding], "adr": "<markdown>" or null }` |
 | builder | `{ "status": "done" or "blocked", "commits": ["<sha>"], "docs": ["<path>"], "blocker": "<reason>" or null }` |
@@ -74,7 +76,8 @@ Every agent ends its final message with exactly one fenced `json` block. The orc
 
 ## Ambiguity
 
-- Ambiguous or incomplete ticket → questions as an issue comment + notification, label `loop:question`; the loop moves to the next ticket and resumes when answered.
+- The loop never guesses product information. The analyst runs first: if the definition of done or the definition of success cannot be answered from the ticket, `docs/product.md` and the client context, it asks.
+- Questions go to the issue, mentioning `notify.responsible` (the technician in charge; the owner by default), label `loop:question`, notification. The loop moves to the next ticket and resumes when the ticket is relabelled `loop:ready`.
 
 ## Plan gate: human validation (plan + static HTML mockup for UI)
 

@@ -38,6 +38,7 @@ export const readSettings = (text) => ({
     autoMerge: getValue(text, 'loop.autoMerge') === 'true',
   },
   reviewer: getValue(text, 'notify.githubReviewer') || null,
+  responsible: getValue(text, 'notify.responsible') || getValue(text, 'notify.githubReviewer') || null,
   hotfixTimeoutMinutes: num(text, 'deploy.hotfix.timeoutMinutes', 30),
   deploy: {
     checks: Object.entries(getMap(text, 'deploy.checks')).filter(([, check]) => check).map(([name, check]) => ({ name, check })),

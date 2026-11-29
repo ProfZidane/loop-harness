@@ -12,6 +12,12 @@ const findingsText = (findings) =>
   findings.map((f) => `- [${f.severity}] ${f.file}${f.line ? `:${f.line}` : ''} (${f.rule}): ${f.message}`).join('\n');
 
 export const PROMPTS = {
+  analyst: ({ issue, contextIndex }) => [
+    ticketText(issue),
+    contextText({ contextIndex }),
+    'Product definition: docs/product.md.',
+  ].filter(Boolean).join('\n\n'),
+
   planner: ({ issue, run, feedback, contextIndex, analysis }) => [
     ticketText(issue),
     contextText({ contextIndex }),

@@ -23,7 +23,7 @@ const planAll = (issues, deps) =>
     if (deps.quota.check().pause) return state;
     const ticketDeps = depsFor(issue, deps);
     const ctx = { issue, run: deps.store.runFor(issue), cost: 0, contextIndex: deps.contextIndex ?? null };
-    const result = await advance(ctx, ticketDeps, 'plan', 'build');
+    const result = await advance(ctx, ticketDeps, 'analyze', 'build');
     return result.paused
       ? { ...state, planned: [...state.planned, { number: issue.number, files: result.ctx.plan.files, ctx: result.ctx }] }
       : { ...state, finished: [...state.finished, await finish(result, ticketDeps)] };

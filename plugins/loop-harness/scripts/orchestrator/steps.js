@@ -26,13 +26,28 @@ export const blocked = (ctx, reason) => ({ stop: 'blocked', ctx: { ...ctx, reaso
 const failed = (ctx, result, label) =>
   result.paused ? { stop: 'paused', ctx: { ...ctx, pause: result.paused } } : blocked(ctx, `${label}: ${result.error}`);
 
+const analysisText = (output) => [
+  output.summary,
+  `Definition of done:\n${output.definitionOfDone.map((item) => `- ${item}`).join('\n')}`,
+  `Success: ${output.success}`,
+].join('\n\n');
+
+export const analyze = async (ctx, deps) => {
+  if (ctx.issue.labels.includes('loop:plan-approved') && deps.store.hasPlan(ctx)) return { next: 'plan', ctx };
+  deps.gh.setStatus(ctx.issue.number, 'loop:planning');
+  const { result, cost } = await call(deps, ctx, 'analyst', PROMPTS.analyst(ctx), deps.repoDir);
+  const next = { ...ctx, cost };
+  if (!result.ok) return failed(next, result, 'analyst failed');
+  if (!result.output.ready) return { stop: 'question', ctx: { ...next, questions: result.output.questions, askResponsible: true } };
+  return { next: 'plan', ctx: { ...next, analysis: analysisText(result.output) } };
+};
+
 export const plan = async (ctx, deps) => {
   if (ctx.issue.labels.includes('loop:plan-approved') && deps.store.hasPlan(ctx)) {
     const saved = deps.store.readPlan(ctx);
     const { reasons } = planGate({ plan: saved, issue: ctx.issue, config: deps.settings.risk });
     return { next: 'build', ctx: { ...ctx, plan: saved, planReasons: reasons, planApproved: true } };
   }
-  deps.gh.setStatus(ctx.issue.number, 'loop:planning');
   const { result, cost } = await call(deps, ctx, 'planner', PROMPTS.planner(ctx), deps.repoDir);
   const next = { ...ctx, cost };
   if (!result.ok) return failed(next, result, 'planner failed');
@@ -117,4 +132,4 @@ export const readPlanText = (ctx) => {
   }
 };
 
-export const STEPS = { plan, planGate: gatePlan, build, review, ship, deploy };
+export const STEPS = { analyze, plan, planGate: gatePlan, build, review, ship, deploy };

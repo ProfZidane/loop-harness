@@ -97,6 +97,7 @@ deploy:
 
 notify:
   githubReviewer: your-github-login
+  responsible: ""               # GitHub login of the technician who answers product questions; empty = githubReviewer
   ntfy:
     server: https://ntfy.sh
     topic: change-me-to-a-random-topic
