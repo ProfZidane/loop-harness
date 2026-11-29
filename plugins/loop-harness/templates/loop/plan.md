@@ -29,6 +29,15 @@
 | Acceptance criterion | Test (file and name) | Level |
 |---|---|---|
 
+## Definition of done
+
+| Item (ticket and product) | How it is met |
+|---|---|
+
+## Success
+
+<!-- the ticket's success criterion and how it becomes observable or measurable -->
+
 ## Risks
 
 | Threat | Impact | Likelihood | Mitigation |

@@ -11,6 +11,7 @@ All docs in English. Clear, short, schematic. No filler: if a sentence does not 
 
 ```
 docs/
+├── product.md           vision, users, scope, definition of done, definition of success
 ├── architecture.md      C4 model: schematic SVG with icons + short notes under each diagram
 ├── data-model.md        UML-style data model: entities, fields, relations, indexes, sharding, DB links
 ├── adr/                 one architecture decision per file
@@ -20,6 +21,12 @@ docs/
 ├── assets/              SVG diagrams referenced by the docs
 └── <project-specific>.md   only when needed (e.g. evaluation.md for a RAG / AI evaluation protocol)
 ```
+
+## product.md
+
+- Source of truth for what the product is and how success is measured. Every agent reads it.
+- Two questions drive every product and every feature: what is the definition of done, and what is the definition of success.
+- Written by loop-init with the owner, or from the context sources; updated through a pull request reviewed by the owner.
 
 ## architecture.md
 

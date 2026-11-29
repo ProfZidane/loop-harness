@@ -1,4 +1,5 @@
 // Prompts given to each agent. Plain text, English, no emoji. Rules come from CLAUDE.md and .loop/rules.
+import { section } from './sections.js';
 
 const ticketText = (issue) => `Ticket #${issue.number}: ${issue.title}\n\n${issue.body ?? ''}`;
 
@@ -37,6 +38,10 @@ export const prTitle = (issue, branch) => {
 
 export const prBody = ({ issue, gate, reviews }) => [
   `Closes #${issue.number}`,
+  '',
+  `Definition of done:\n${section(issue.body, 'Definition of done') ?? 'not stated in the ticket'}`,
+  '',
+  `Success criterion: ${section(issue.body, 'Success criterion') ?? 'not stated in the ticket'}`,
   '',
   `Risk: ${gate.risk}`,
   ...gate.reasons.map((reason) => `- ${reason}`),

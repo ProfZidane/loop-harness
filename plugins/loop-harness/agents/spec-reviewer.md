@@ -20,8 +20,10 @@ The ticket (context, acceptance criteria, out of scope) and the base and head re
    Missing code or missing test is a `blocker`.
 2. Look for behaviour the ticket does not ask for, or that the `Out of scope` section excludes. Each is a `major` finding.
 3. Check edge cases implied by the criteria (empty input, limits, permissions). Missing handling is `major` when the criterion implies it, `minor` otherwise.
-4. Check UI text against the UI language of `.loop/config.yml`, and i18n when the project is multilingual.
+4. Definition of done: every item of the ticket's `Definition of done` and of the product definition of done in `docs/product.md` is met, or explicitly not applicable with a reason. A missed item is `major`.
+5. Success criterion: the change makes the ticket's success criterion observable (the behaviour exists, and the metric can be measured when the criterion is measurable). Missing means `major`.
+6. Check UI text against the UI language of `.loop/config.yml`, and i18n when the project is multilingual.
 
 ## Output
 
-Start with a table: criterion, implementation, test, status. Plain text, no emoji. Then the reviewer JSON block defined in `.loop/rules/loop.md`.
+Start with a table: criterion (acceptance and definition of done), implementation, test, status. Plain text, no emoji. Then the reviewer JSON block defined in `.loop/rules/loop.md`.

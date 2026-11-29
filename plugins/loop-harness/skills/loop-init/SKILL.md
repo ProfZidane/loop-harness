@@ -35,12 +35,14 @@ Never write an emoji in anything you produce here. Keep every text short, plain,
    - Ask the owner, in at most two AskUserQuestion calls, what cannot be read from the code: UI language and multilingual, critical user paths, core business paths, auth transport, deploy targets, GitHub login for reviews, ntfy topic, recap email, release strategy, mobile minimum supported version.
    - Secrets never go in the file: only the names of the environment variables that hold them.
 
-7. **Tests.** If `hasTests` is false, open one issue in the project: `test(bootstrap): cover critical paths`, label `loop:ready`, one acceptance criterion per critical path. Testing the important paths only, not for the numbers (rules/core.md, section 4).
+7. **Product.** Fill `docs/product.md` (seeded by `apply`). If context sources are configured, draft it from them and show the owner the gaps. Otherwise interview the owner in at most two AskUserQuestion calls: vision, users and expectations, scope and out of scope, constraints, definition of done, definition of success with measurable targets. Never invent a target: leave a line `To define with the owner` instead.
 
-8. **Check.** Run `check .`. It must report no missing pack.
+8. **Tests.** If `hasTests` is false, open one issue in the project: `test(bootstrap): cover critical paths`, label `loop:ready`, one acceptance criterion per critical path, a definition of done (each critical path covered and run in CI) and a success criterion (a regression on a critical path fails CI). Testing the important paths only, not for the numbers (rules/core.md, section 4).
 
-9. **Pull request.** Commit with `chore(loop): set up loop-harness`, push, open a pull request. This change touches `.loop/`, `.claude/` and workflows, so it is sensitive: request the owner as reviewer, never merge it yourself.
+9. **Check.** Run `check .`. It must report no missing pack.
 
-10. **Tell the owner** the two manual settings left on GitHub:
+10. **Pull request.** Commit with `chore(loop): set up loop-harness`, push, open a pull request. This change touches `.loop/`, `.claude/` and workflows, so it is sensitive: request the owner as reviewer, never merge it yourself.
+
+11. **Tell the owner** the two manual settings left on GitHub:
     - branch protection on `main` requiring `gates / quality`, `gates / security`, `gates / conventions`;
     - Settings > Actions > General: allow GitHub Actions to create and approve pull requests (release-please).

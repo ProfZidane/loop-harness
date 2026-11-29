@@ -99,6 +99,7 @@ export const seedFiles = (pluginRoot, declared) => {
     [t('github', 'workflows', 'loop-gates.yml'), '.github/workflows/loop-gates.yml'],
     [t('github', 'workflows', 'release.yml'), '.github/workflows/release.yml'],
     [t('release', '.release-please-manifest.json'), '.release-please-manifest.json'],
+    [t('docs', 'product.md'), 'docs/product.md'],
     [t('docs', 'architecture.md'), 'docs/architecture.md'],
     [t('docs', 'data-model.md'), 'docs/data-model.md'],
     [t('docs', 'adr', '0000-template.md'), 'docs/adr/0000-template.md'],

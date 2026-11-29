@@ -1,6 +1,6 @@
 name: Loop ticket
 description: A feature or fix for the autonomous loop
-title: "feat: "
+title: "feat(scope): "
 labels: ["loop:ready"]
 body:
   - type: textarea
@@ -18,6 +18,24 @@ body:
       placeholder: |
         - A nomad seller cannot have two active missions
         - Returned items are added back to the market stock
+    validations:
+      required: true
+  - type: textarea
+    id: definition-of-done
+    attributes:
+      label: Definition of done
+      description: When this ticket is finished, on top of the product definition of done in docs/product.md.
+      placeholder: |
+        - Works on mobile and desktop
+        - Visible in the sales report
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: Success criterion
+      description: The user outcome that proves it worked, measurable when possible.
+      placeholder: Sellers record a return in under 30 seconds
     validations:
       required: true
   - type: textarea
