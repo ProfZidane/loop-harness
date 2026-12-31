@@ -30,6 +30,15 @@ test('yaml-lite reads scalars, inline lists and block lists', () => {
   assert.equal(getValue(template, 'nope.key'), undefined);
 });
 
+test('yaml-lite reads and writes CRLF config files', () => {
+  const crlf = 'project:\r\n  name: demo\r\ntests:\r\n  criticalPaths:\r\n    - login\r\n';
+  assert.equal(getValue(crlf, 'project.name'), 'demo');
+  assert.deepEqual(getValue(crlf, 'tests.criticalPaths'), ['login']);
+  const updated = setValue(crlf, 'project.name', 'updated');
+  assert.equal(getValue(updated, 'project.name'), 'updated');
+  assert.match(updated, /project:\r\n  name: updated\r\n/);
+});
+
 test('yaml-lite writes values and keeps comments', () => {
   const updated = setValue(template, 'ui.language', 'en');
   assert.equal(getValue(updated, 'ui.language'), 'en');

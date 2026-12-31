@@ -8,6 +8,9 @@ const COMMENT = /(^|\s+)#.*$/;
 
 const stripComment = (value) => value.replace(COMMENT, '').trim();
 
+const splitLines = (text) => text.split(/\r?\n/);
+const joinLines = (text, lines) => lines.join(text.includes('\r\n') ? '\r\n' : '\n');
+
 const unquote = (value) => value.replace(/^(['"])(.*)\1$/, '$2');
 
 const parseValue = (raw) => {
@@ -41,7 +44,7 @@ const blockItems = (lines, from) => {
 };
 
 export const getValue = (text, path) => {
-  const lines = text.split('\n');
+  const lines = splitLines(text);
   const entry = indexKeys(lines).find((key) => key.path === path);
   if (!entry) return undefined;
   const raw = entry.match[4];
@@ -56,20 +59,20 @@ const formatValue = (value) => {
 };
 
 export const setValue = (text, path, value) => {
-  const lines = text.split('\n');
+  const lines = splitLines(text);
   const entry = indexKeys(lines).find((key) => key.path === path);
   if (!entry) throw new Error(`Unknown config key: ${path}`);
   const [, indent, key, , raw] = entry.match;
   const comment = COMMENT.exec(raw)?.[0].trim() ?? '';
   const updated = `${indent}${key}: ${formatValue(value)}${comment ? `   ${comment}` : ''}`;
-  return [...lines.slice(0, entry.index), updated, ...lines.slice(entry.index + 1)].join('\n');
+  return joinLines(text, [...lines.slice(0, entry.index), updated, ...lines.slice(entry.index + 1)]);
 };
 
 // Children of a map whose values are scalars, e.g. deploy.checks -> { vercel: "cmd", railway: "cmd" }.
 export const getMap = (text, path) => {
   const depth = path.split('.').length + 1;
   return Object.fromEntries(
-    indexKeys(text.split('\n'))
+    indexKeys(splitLines(text))
       .filter((key) => key.path.startsWith(`${path}.`) && key.path.split('.').length === depth)
       .map((key) => [key.path.split('.').pop(), parseValue(key.match[4])]),
   );
